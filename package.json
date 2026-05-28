@@ -1,0 +1,35 @@
+{
+  "name": "@dotbep/mcp",
+  "version": "0.2.10",
+  "type": "module",
+  "bin": {
+    "dotbep-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@dotbep/core": "^0.2.0",
+    "@dotbep/sdk": "^0.2.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@toon-format/toon": "^2.1.0",
+    "kill-port": "^2.0.1",
+    "wait-on": "^9.0.5",
+    "ws": "^8.19.0",
+    "zod": "^4.0"
+  },
+  "devDependencies": {
+    "@types/kill-port": "latest",
+    "@types/node": "^22.15.21",
+    "@types/wait-on": "^5.3.4",
+    "@types/ws": "^8.18.1",
+    "esbuild": "*"
+  }
+}
