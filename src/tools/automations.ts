@@ -7,7 +7,7 @@ export function registerAutomationsTools(server: McpServer) {
   server.registerTool(
     'manage_automations',
     {
-      description: 'Create, update or delete flow automations. Automations are automated steps in a workflow (type "automation" nodes) that execute a handler, consume payload fields, and return output fields used by outgoing edge guards.',
+      description: 'Create, update or delete flow automations. Automations are automated steps in a workflow that consume payload fields, execute a handler, and return output fields used by outgoing edge guards.',
       inputSchema: {
         create: z.array(FlowAutomationSchema).min(1).optional(),
         update: z.array(FlowAutomationSchema.partial().required({ id: true })).min(1).optional(),

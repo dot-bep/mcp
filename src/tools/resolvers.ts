@@ -7,7 +7,7 @@ export function registerResolversTools(server: McpServer) {
   server.registerTool(
     'manage_resolvers',
     {
-      description: 'Create, update or delete resolvers. Resolvers are server-side handlers declared in the BEP bundle that authenticate against external services and fetch raw remote data.',
+      description: 'Create, update or delete resolvers. Resolvers are server-side handlers declared in the BEP runtime that authenticate against external services to fetch remote data.',
       inputSchema: {
         create: z.array(ResolverSchema).min(1).optional(),
         update: z.array(ResolverSchema.partial().required({ id: true })).min(1).optional(),

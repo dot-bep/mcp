@@ -7,7 +7,7 @@ export function registerEffectsTools(server: McpServer) {
   server.registerTool(
     'manage_effects',
     {
-      description: 'Create, update or delete flow effects. Effects are side-effect handlers (e.g. notifications, integrations) triggered by edges in automation nodes.',
+      description: 'Create, update or delete flow effects. Effects are handlers (e.g. notifications, integrations) triggered by edges in workflows.',
       inputSchema: {
         create: z.array(FlowEffectSchema).min(1).optional(),
         update: z.array(FlowEffectSchema.partial().required({ id: true })).min(1).optional(),

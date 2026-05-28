@@ -7,7 +7,7 @@ export function registerAdaptersTools(server: McpServer) {
   server.registerTool(
     'manage_adapters',
     {
-      description: 'Create, update or delete adapters. Adapters are transformation functions declared in the BEP bundle that convert resolver output into another format.',
+      description: 'Create, update or delete adapters. Adapters are transformation functions declared in the BEP runtime that convert resolver output into another format.',
       inputSchema: {
         create: z.array(AdapterSchema).min(1).optional(),
         update: z.array(AdapterSchema.partial().required({ id: true })).min(1).optional(),
