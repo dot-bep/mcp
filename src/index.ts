@@ -16,7 +16,6 @@ import {
   registerAutomationsTools,
   registerEnvTools,
   registerResolversTools,
-  registerAdaptersTools,
   registerRemoteDataTools,
   registerWorkflowsTools,
   registerPhasesTools,
@@ -70,7 +69,6 @@ registerEffectsTools(server);
 registerAutomationsTools(server);
 registerEnvTools(server);
 registerResolversTools(server);
-registerAdaptersTools(server);
 registerRemoteDataTools(server);
 registerWorkflowsTools(server);
 registerPhasesTools(server);

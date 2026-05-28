@@ -8,7 +8,7 @@ const ENTITY_NAMES = [
   'lods', 'lois', 'objectives', 'actions', 'events', 'effects', 'automations', 'bimUses', 'workflows',
   'guides', 'annexes', 'standards', 'lbsNodes', 'loin',
   'deliverables', 'notes', 'flags', 'env',
-  'resolvers', 'adapters', 'remoteData',
+  'resolvers', 'remoteData',
   'namingConvention',
 ] as const;
 
@@ -54,7 +54,6 @@ export function registerListTool(server: McpServer) {
           case 'flags':              result.flags              = bep.flags.list();              break;
           case 'env':                result.env                = bep.env.list();                break;
           case 'resolvers':          result.resolvers          = bep.resolvers.list();          break;
-          case 'adapters':           result.adapters           = bep.adapters.list();           break;
           case 'remoteData':         result.remoteData         = bep.remoteData.list();         break;
           case 'namingConvention':   result.namingConvention   = bep.getNamingConvention() ?? null; break;
         }

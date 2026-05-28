@@ -12,7 +12,6 @@ export { registerEffectsTools }           from './effects.ts';
 export { registerAutomationsTools }       from './automations.ts';
 export { registerEnvTools }              from './env.ts';
 export { registerResolversTools }        from './resolvers.ts';
-export { registerAdaptersTools }         from './adapters.ts';
 export { registerRemoteDataTools }       from './remote-data.ts';
 export { registerWorkflowsTools }         from './workflows.ts';
 export { registerPhasesTools }            from './phases.ts';
