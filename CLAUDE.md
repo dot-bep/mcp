@@ -44,6 +44,16 @@ export function registerXxxTools(server: McpServer) {
 - `syncToBackend()` uploads to the backend; only called on commits.
 - `toon(data)` encodes the response in TOON format. Always return this.
 
+## Architecture Decision Records (ADRs)
+
+ADRs document important design decisions. They live in `adrs/` and complement this file.
+
+| File | Decision |
+|------|----------|
+| [`adrs/no-destructive-tools.md`](adrs/no-destructive-tools.md) | Destructive platform operations (delete BEP, delete template) are not exposed as MCP tools |
+
+When working on anything covered by an ADR, update its content to reflect the current state.
+
 ## Conventions
 
 - **Tool names**: `manage_xxx` for CRUD, `get_xxx` for single reads, `open/close_bep` for lifecycle.

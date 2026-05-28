@@ -118,7 +118,7 @@ export function registerTemplatesTools(server: McpServer) {
 
   server.tool(
     'manage_templates',
-    'Create, update or delete BEP templates. Creating a template saves the active BEP (stripping members, teams, notes, flags and version history) as a reusable starting point.',
+    'Create or update BEP templates. Creating a template saves the active BEP (stripping members, teams, notes, flags and version history) as a reusable starting point.',
     {
       create: z.array(z.object({
         tags:        z.array(z.string()).optional().describe('e.g. ["buildings", "infrastructure"]'),
@@ -130,12 +130,9 @@ export function registerTemplatesTools(server: McpServer) {
         description: z.string().optional(),
         tags:        z.array(z.string()).optional(),
       })).min(1).optional(),
-
-      remove: z.array(z.string().min(1)).min(1).optional()
-        .describe('Template IDs to delete. System templates and templates not owned by the user cannot be deleted.'),
     },
-    { readOnlyHint: false, destructiveHint: true },
-    async ({ create, update, remove }) => {
+    { readOnlyHint: false, destructiveHint: false },
+    async ({ create, update }) => {
       const results: Record<string, unknown> = {}
 
       if (create) {
@@ -159,7 +156,6 @@ export function registerTemplatesTools(server: McpServer) {
         const failed:    { id: string; error: string }[] = []
         for (const { id, ...meta } of update) {
           try {
-            // Guard: only owner can update
             const record = await platform.templates.get(id)
             if (record.isSystem) { failed.push({ id, error: 'System templates cannot be modified.' }); continue }
             if (record.owner !== platformUserId) { failed.push({ id, error: 'Only the owner can update this template.' }); continue }
@@ -170,23 +166,6 @@ export function registerTemplatesTools(server: McpServer) {
           }
         }
         results['updated'] = { succeeded, failed }
-      }
-
-      if (remove) {
-        const succeeded: string[] = []
-        const failed:    { id: string; error: string }[] = []
-        for (const id of remove) {
-          try {
-            const record = await platform.templates.get(id)
-            if (record.isSystem) { failed.push({ id, error: 'System templates cannot be deleted.' }); continue }
-            if (record.owner !== platformUserId) { failed.push({ id, error: 'Only the owner can delete this template.' }); continue }
-            await platform.templates.delete(id)
-            succeeded.push(id)
-          } catch (e) {
-            failed.push({ id, error: (e as Error).message })
-          }
-        }
-        results['removed'] = { succeeded, failed }
       }
 
       return toon(results)

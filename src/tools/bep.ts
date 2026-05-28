@@ -229,43 +229,6 @@ export function registerBepTools(server: McpServer) {
     }
   )
 
-  // ─── Tool: delete_bep ─────────────────────────────────────────────────────────
-
-  server.tool(
-    'delete_bep',
-    'Explicit request only. Permanently deletes a BEP record and its file from the platform. Only the owner can delete a BEP. If the deleted BEP is the active session, the session is released automatically.',
-    {
-      id:      z.string().min(1).describe('Platform record ID of the BEP to delete. Use list_beps to find it.'),
-      confirm: z.literal(true).describe('Must be true. Confirms the deletion is intentional and irreversible.'),
-    },
-    { readOnlyHint: false, destructiveHint: true },
-    async ({ id }) => {
-      try {
-        const record = await platform.beps.get(id)
-        if (record.owner !== platformUserId) {
-          return toon({ error: 'Only the owner can delete a BEP.' })
-        }
-
-        await platform.beps.delete(id)
-
-        // Release session if the deleted BEP was active
-        if (session.platformId === id) {
-          const filePath = session.path
-          sessionCallbacks.notifyClose()
-          session.bep        = null
-          session.path       = null
-          session.platformId = null
-          session.readOnly   = false
-          if (filePath) await fs.unlink(filePath).catch(() => {})
-        }
-
-        return toon({ deleted: id, name: record.name })
-      } catch (e) {
-        return toon({ error: (e as Error).message })
-      }
-    }
-  )
-
   // ─── Tool: upload_bep ─────────────────────────────────────────────────────────
 
   server.tool(
