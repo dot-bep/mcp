@@ -1,9 +1,51 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getSession, saveBep, toon } from '../session.ts';
+import { getSession, saveBep, toon, bepEnvPath } from '../session.ts';
 import { EnvVarSchema } from '@dotbep/core';
+import fs from 'node:fs/promises';
 
 export function registerEnvTools(server: McpServer) {
+  server.registerTool(
+    'get_env_path',
+    {
+      description: 'Returns the local path of the bep.env file for this BEP. If the file does not exist yet, creates it as a template with all env var keys so the user can fill in the values.',
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      const { bep, platformId } = getSession();
+      const envPath = bepEnvPath(platformId);
+
+      const vars = bep.env.list();
+
+      // Read existing values if the file already exists
+      const existingValues = new Map<string, string>();
+      let fileExisted = false;
+      try {
+        const content = await fs.readFile(envPath, 'utf-8');
+        fileExisted = true;
+        for (const line of content.split('\n')) {
+          if (!line.startsWith('#') && line.includes('=')) {
+            const eq = line.indexOf('=');
+            const key = line.slice(0, eq).trim();
+            const val = line.slice(eq + 1).trim();
+            if (key) existingValues.set(key, val);
+          }
+        }
+      } catch { /* file does not exist yet */ }
+
+      // Rebuild from bep.env, preserving existing values
+      const lines = vars.flatMap(v => [
+        `# ${v.description}`,
+        `${v.key}=${existingValues.get(v.key) ?? ''}`,
+        '',
+      ]);
+      await fs.writeFile(envPath, lines.join('\n'), 'utf-8');
+
+      return toon({ path: envPath, status: fileExisted ? 'updated' : 'created', vars: vars.map(v => v.key) });
+    }
+  );
+
   server.registerTool(
     'manage_env',
     {

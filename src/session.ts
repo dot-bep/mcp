@@ -25,6 +25,10 @@ export async function workingCopyPath(platformId: string): Promise<string> {
   return newPath
 }
 
+export function bepEnvPath(platformId: string): string {
+  return path.join(DOTBEP_DIR, platformId, 'bep.env')
+}
+
 // ─── Session ──────────────────────────────────────────────────────────────────
 
 export const session = {
