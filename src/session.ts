@@ -10,8 +10,19 @@ import { encode } from '@toon-format/toon'
 const DOTBEP_DIR = path.join(os.homedir(), '.dotbep', 'files')
 
 export async function workingCopyPath(platformId: string): Promise<string> {
-  await fs.mkdir(DOTBEP_DIR, { recursive: true })
-  return path.join(DOTBEP_DIR, `${platformId}.bep`)
+  const legacyPath = path.join(DOTBEP_DIR, `${platformId}.bep`)
+  const bepDir     = path.join(DOTBEP_DIR, platformId)
+  const newPath    = path.join(bepDir, 'project.bep')
+
+  try {
+    await fs.access(legacyPath)
+    await fs.mkdir(bepDir, { recursive: true })
+    await fs.rename(legacyPath, newPath)
+  } catch {
+    await fs.mkdir(bepDir, { recursive: true })
+  }
+
+  return newPath
 }
 
 // ─── Session ──────────────────────────────────────────────────────────────────

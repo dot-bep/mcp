@@ -40,7 +40,7 @@ export function registerXxxTools(server: McpServer) {
 ```
 
 - `getSession()` throws if no BEP is open ("No BEP open. Use open_bep first.")
-- `saveBep()` writes the working copy to disk (`~/.dotbep/files/{platformId}.bep`). Does not sync to backend.
+- `saveBep()` writes the working copy to disk (`~/.dotbep/files/{platformId}/project.bep`). Does not sync to backend.
 - `syncToBackend()` uploads to the backend; only called on commits.
 - `toon(data)` encodes the response in TOON format. Always return this.
 
