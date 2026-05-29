@@ -16,8 +16,6 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@dotbep/core": "^0.2.0",
-    "@dotbep/sdk": "^0.2.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@toon-format/toon": "^2.1.0",
     "kill-port": "^2.0.1",
@@ -26,6 +24,8 @@
     "zod": "^4.0"
   },
   "devDependencies": {
+    "@dotbep/core": "file:../core/core",
+    "@dotbep/sdk": "file:../sdk",
     "@types/kill-port": "latest",
     "@types/node": "^22.15.21",
     "@types/wait-on": "^5.3.4",
