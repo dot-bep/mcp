@@ -1,9 +1,14 @@
-import { Bep } from '@dotbep/core'
+import { Bep, Runtime } from '@dotbep/core'
 import { platform } from './platform.ts'
+import { createRequire } from 'node:module'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { encode } from '@toon-format/toon'
+
+interface RuntimeMeta { updatedAt: string }
+
+const _require = createRequire(import.meta.url)
 
 // ─── Working copy paths ───────────────────────────────────────────────────────
 
@@ -29,14 +34,73 @@ export function bepEnvPath(platformId: string): string {
   return path.join(DOTBEP_DIR, platformId, 'bep.env')
 }
 
+async function readBepEnv(platformId: string): Promise<Record<string, string>> {
+  const env: Record<string, string> = {}
+  try {
+    const content = await fs.readFile(bepEnvPath(platformId), 'utf-8')
+    for (const line of content.split('\n')) {
+      if (!line.startsWith('#') && line.includes('=')) {
+        const eq  = line.indexOf('=')
+        const key = line.slice(0, eq).trim()
+        const val = line.slice(eq + 1).trim()
+        if (key && val) env[key] = val
+      }
+    }
+  } catch { /* no bep.env — continue without env vars */ }
+  return env
+}
+
+export async function ensureEngine(): Promise<void> {
+  const { bep, platformId } = getSession()
+  const { runtimeUpdatedAt } = session
+
+  if (!runtimeUpdatedAt) throw new Error('No runtime deployed for this BEP.')
+
+  const env = await readBepEnv(platformId)
+
+  if (session.engineReady) {
+    bep.engine.runtime.env = env
+    return
+  }
+
+  // ── Ensure runtime file is cached and up to date ──────────────────────────
+  const runtimeDir  = path.join(DOTBEP_DIR, platformId, 'runtime')
+  const runtimePath = path.join(runtimeDir, 'index.cjs')
+  const metaPath    = path.join(runtimeDir, 'runtime.meta.json')
+
+  await fs.mkdir(runtimeDir, { recursive: true })
+
+  let cacheHit = false
+  try {
+    const meta = JSON.parse(await fs.readFile(metaPath, 'utf-8')) as RuntimeMeta
+    cacheHit = meta.updatedAt === runtimeUpdatedAt
+  } catch { /* no cache or corrupted meta */ }
+
+  if (!cacheHit) {
+    const bytes = await platform.beps.downloadRuntime(platformId)
+    await fs.writeFile(runtimePath, Buffer.from(bytes))
+    await fs.writeFile(metaPath, JSON.stringify({ updatedAt: runtimeUpdatedAt }), 'utf-8')
+  }
+
+  // ── Instantiate runtime and init engine ───────────────────────────────────
+  const mod          = _require(runtimePath)
+  const RuntimeClass = (mod.default ?? mod) as typeof Runtime
+  const runtime      = new RuntimeClass({ env })
+
+  bep.engine.init({ runtime })
+  session.engineReady = true
+}
+
 // ─── Session ──────────────────────────────────────────────────────────────────
 
 export const session = {
-  bep:        null as Bep | null,
-  path:       null as string | null,
-  platformId: null as string | null,
-  templateId: null as string | null,
-  readOnly:   false,
+  bep:              null as Bep | null,
+  path:             null as string | null,
+  platformId:       null as string | null,
+  templateId:       null as string | null,
+  readOnly:         false,
+  runtimeUpdatedAt: null as string | null,
+  engineReady:      false,
 }
 
 export const sessionCallbacks = {

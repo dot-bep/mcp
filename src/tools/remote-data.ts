@@ -1,9 +1,30 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getSession, saveBep, toon } from '../session.ts';
+import { getSession, saveBep, toon, ensureEngine } from '../session.ts';
 import { RemoteDataSchema } from '@dotbep/core';
 
 export function registerRemoteDataTools(server: McpServer) {
+  server.registerTool(
+    'get_remote_data',
+    {
+      description: 'Fetches live data from an external source by executing the resolver assigned to a remote data entry.',
+      inputSchema: {
+        id: z.string().min(1).describe('RemoteData.id to fetch.'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ id }) => {
+      const { bep } = getSession();
+      try {
+        await ensureEngine();
+        const data = await bep.engine.getRemoteData(id);
+        return toon({ ok: true, data });
+      } catch (err) {
+        return toon({ ok: false, error: err instanceof Error ? err.message : String(err) });
+      }
+    }
+  );
+
   server.registerTool(
     'manage_remote_data',
     {
