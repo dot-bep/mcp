@@ -40,6 +40,8 @@ import {
   registerListTool,
   registerTemplatesTools,
   registerInstructionsTools,
+  registerWorkflowInstancesTools,
+  registerReportTools,
 } from './tools/index.ts';
 
 process.on('SIGTERM', shutdown);
@@ -93,6 +95,8 @@ registerNamingConventionTools(server);
 registerListTool(server);
 registerTemplatesTools(server);
 registerInstructionsTools(server);
+registerWorkflowInstancesTools(server);
+registerReportTools(server);
 
 // ─── Arranque del transporte ──────────────────────────────────────────────────
 

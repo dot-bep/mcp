@@ -36,3 +36,5 @@ export { registerNamingConventionTools }  from './naming-convention.ts';
 export { registerListTool }              from './list.ts';
 export { registerTemplatesTools }          from './templates.ts';
 export { registerInstructionsTools }       from './instructions.ts';
+export { registerWorkflowInstancesTools }  from './workflow-instances.ts';
+export { registerReportTools }             from './reports.ts';
