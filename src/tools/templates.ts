@@ -28,7 +28,7 @@ export function registerTemplatesTools(server: McpServer) {
 
   server.tool(
     'open_template',
-    'Downloads a template from the platform and loads it into the session for viewing. The session is read-only — use create_bep with templateId to start a new BEP from this template.',
+    'Downloads a template from the platform and loads it into the session for viewing. The session is read-only — use create_bep with templateId to start a new BEP from this template. Call get_docs first if you have not done so in this session.',
     {
       id: z.string().min(1).describe('Template record ID. Use list_templates to find available IDs.'),
     },

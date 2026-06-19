@@ -54,7 +54,7 @@ export function registerBepTools(server: McpServer) {
 
   server.tool(
     'open_bep',
-    'Downloads a BEP from the platform by its record ID and loads it into the session.',
+    'Downloads a BEP from the platform by its record ID and loads it into the session. Call get_docs first if you have not done so in this session.',
     {
       id: z.string().min(1).describe('Platform record ID. Use list_beps to find available IDs.'),
     },

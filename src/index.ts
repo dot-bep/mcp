@@ -54,7 +54,7 @@ await cleanupPort();
 
 
 const server = new McpServer({ name: 'dotbep-mcp', version: '1.0.0' }, {
-  instructions: "You MUST use get_instructions before anything else."
+  instructions: "Call get_docs."
 });
 
 registerBepTools(server);
