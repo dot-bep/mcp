@@ -52,6 +52,7 @@ ADRs document important design decisions. They live in `adrs/` and complement th
 |------|----------|
 | [`adrs/no-destructive-tools.md`](adrs/no-destructive-tools.md) | Destructive platform operations (delete BEP, delete template) are not exposed as MCP tools |
 | [`adrs/local-deps-file-links.md`](adrs/local-deps-file-links.md) | `@dotbep/core` and `@dotbep/sdk` use `file:` references during development to avoid npm publish cycles |
+| [`adrs/reports-immutable-after-save.md`](adrs/reports-immutable-after-save.md) | Published reports are immutable via MCP; no update tool exposed; deletion blocked during active local session |
 
 When working on anything covered by an ADR, update its content to reflect the current state.
 
