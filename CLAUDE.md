@@ -62,6 +62,7 @@ When working on anything covered by an ADR, update its content to reflect the cu
 - **Error response**: `return toon({ error: message })` — never throw exceptions to the client.
 - **Bulk CRUD**: `bep.xxx.add/update/remove()` returns `{ succeeded, failed }`. Propagate this in the response.
 - **`.describe()` on Zod fields**: this is what the LLM reads. Use it for semantic instructions, not code documentation.
+- **Descriptions are for what the schema cannot express.** Do not repeat in the tool description what the schema already makes obvious — required fields, their types, conditional requirements. Only describe intent, constraints, side effects, or when to use the tool. Token waste in descriptions degrades the model's context budget for actual work.
 - **Annotations**: `destructiveHint: true` requires the tool to include `confirm: z.literal(true)` in its schema.
 - Entity schemas come from `@dotbep/core` — use `.partial()`, `.omit()`, `.extend()` as needed per operation.
 
