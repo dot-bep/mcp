@@ -30,7 +30,7 @@ export { registerDeliverablesTools }      from './deliverables.ts';
 export { registerVersioningTools }        from './versioning-tools.ts';
 export { registerNotesTools }             from './notes.ts';
 export { registerFlagsTools }             from './flags.ts';
-export { registerMemoryTools }            from './memory.ts';
+export { registerMemoriesTools }          from './memories.ts';
 export { registerSkillsTools }            from './skills.ts';
 export { registerNamingConventionTools }  from './naming-convention.ts';
 export { registerListTool }              from './list.ts';

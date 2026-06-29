@@ -1,34 +1,126 @@
 import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { getSession, toon } from '../session.js'
-import { platform } from '../platform.js'
+import { ReportSchema } from '@dotbep/core'
+import { getSession, saveBep, toon } from '../session.ts'
 
 export function registerReportTools(server: McpServer) {
+  // ─── Tool: manage_reports ─────────────────────────────────────────────────
+
   server.tool(
-    'upload_report',
+    'manage_reports',
     [
-      'Upload an HTML report to the Reports section of the currently open BEP.',
-      'Before generating the HTML, fetch https://app.dotbep.com/_kit/DESIGN.md to get the design system',
-      '(tokens, color palette, typography, component patterns) and apply it to your report.',
-      'The HTML must NOT contain any JavaScript — no <script> tags, no on* event attributes, no javascript: URLs.',
-      'Only the BEP owner can upload reports.',
+      'Create or delete reports for the currently open BEP.',
+      'Reports are Markdown snapshots authored in dotbep Flavored Markdown (DFM).',
+      'After creating, use write_report_content to draft the content, then call save_report to publish.',
+      'Published reports are immutable — to correct one, delete it and create a new one.',
+      'Deletion is only allowed when no local BEP session is active on the platform.',
     ].join(' '),
     {
-      name: z.string().describe('Short descriptive title for the report (e.g. "Executive summary — June 2026")'),
-      html: z.string().describe('Full HTML string for the report. Must be valid HTML with no JavaScript.'),
+      create: z.array(
+        ReportSchema.omit({ id: true }).extend({
+          content: z.string().describe('Initial Markdown content. Can be an empty string — use write_report_content to iterate before publishing.'),
+        })
+      ).min(1).optional(),
+      remove: z.array(ReportSchema.shape.id).min(1).optional(),
     },
     { readOnlyHint: false, destructiveHint: false },
-    async (params) => {
-      const { platformId } = getSession()
+    async ({ create, remove }) => {
+      const { bep } = getSession()
+
+      const removed = remove ? bep.reports.remove(remove) : null
+      const created = create ? bep.reports.add(create) : null
+
+      const anySucceeded =
+        (removed?.succeeded.length ?? 0) +
+        (created?.succeeded.length ?? 0) > 0
+
+      if (anySucceeded) await saveBep()
+
+      return toon({
+        ...(created && {
+          created: {
+            succeeded: created.succeeded.map(r => ({ id: r.id, name: r.name })),
+            failed: created.failed,
+          },
+        }),
+        ...(removed && { removed: { succeeded: removed.succeeded, failed: removed.failed } }),
+      })
+    }
+  )
+
+  // ─── Tool: get_report_content ─────────────────────────────────────────────
+
+  server.tool(
+    'get_report_content',
+    'Reads the current Markdown content of a report. Call before write_report_content to get the current state.',
+    {
+      id: ReportSchema.shape.id,
+    },
+    { readOnlyHint: true },
+    async ({ id }) => {
+      const { bep } = getSession()
+      const report = bep.reports.list().find(r => r.id === id)
+      if (!report)
+        return toon({ error: `Report not found: ${id}`, available: bep.reports.list().map(r => ({ id: r.id, name: r.name })) })
       try {
-        const report = await platform.reports.create(platformId, {
-          name: params.name,
-          html: params.html,
-        })
-        return toon({ created: report })
-      } catch (err) {
-        return toon({ error: String(err) })
+        const content = await bep.reports.getContent(id)
+        return toon({ id, name: report.name, content })
+      } catch (e) {
+        return toon({ error: (e as Error).message })
       }
     }
   )
+
+  // ─── Tool: write_report_content ───────────────────────────────────────────
+
+  server.tool(
+    'write_report_content',
+    [
+      'Applies targeted text patches to a report\'s Markdown content.',
+      'Call get_report_content first to read the current state before patching.',
+      'Reports use dotbep Flavored Markdown (DFM) — fetch the DFM spec from the dotbep docs before writing.',
+      'Iterate freely; changes stay local until you call save_report.',
+    ].join(' '),
+    {
+      id: ReportSchema.shape.id,
+      patches: z.array(z.object({
+        previous: z.string().min(1).describe('Exact text to find in the current content.'),
+        updated: z.string().describe('Text to replace it with.'),
+        replaceAll: z.boolean().optional().describe('Replace all occurrences. Defaults to false (replaces only the first match).'),
+      })).min(1),
+    },
+    { readOnlyHint: false, destructiveHint: false },
+    async ({ id, patches }) => {
+      const { bep } = getSession()
+
+      let content: string
+      try {
+        content = await bep.reports.getContent(id)
+      } catch (e) {
+        return toon({ error: (e as Error).message, available: bep.reports.list().map(r => ({ id: r.id, name: r.name })) })
+      }
+
+      let applied = 0
+      const failed: { previous: string; reason: string }[] = []
+
+      for (const { previous, updated, replaceAll } of patches) {
+        if (!content.includes(previous)) {
+          failed.push({ previous, reason: 'No match found.' })
+          continue
+        }
+        content = replaceAll
+          ? content.split(previous).join(updated)
+          : content.replace(previous, updated)
+        applied++
+      }
+
+      if (applied > 0) {
+        bep.reports.setContent(id, content)
+        await saveBep()
+      }
+
+      return toon({ applied, failed })
+    }
+  )
+
 }

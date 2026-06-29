@@ -34,7 +34,7 @@ import {
   registerVersioningTools,
   registerNotesTools,
   registerFlagsTools,
-  registerMemoryTools,
+  registerMemoriesTools,
   registerSkillsTools,
   registerNamingConventionTools,
   registerListTool,
@@ -89,7 +89,7 @@ registerDeliverablesTools(server);
 registerVersioningTools(server);
 registerNotesTools(server);
 registerFlagsTools(server);
-registerMemoryTools(server);
+registerMemoriesTools(server);
 registerSkillsTools(server);
 registerNamingConventionTools(server);
 registerListTool(server);

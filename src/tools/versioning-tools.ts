@@ -8,49 +8,52 @@ import { Bep, History, BEPVersionBase, MemberSchema } from '@dotbep/core';
 const compareVersions = History.compareVersions.bind(History);
 
 export function registerVersioningTools(server: McpServer) {
-  // ─── Tool: commit_patch ───────────────────────────────────────────────────────
+  // ─── Tool: commit ─────────────────────────────────────────────────────────────
 
   server.tool(
-    'commit_minor_version',
-    'Only use it under explicit request from the user. Records an incremental checkpoint {major}.{minor+1} for in-progress work. Not a formal milestone — no approval required.',
+    'commit',
+    'Only use it under explicit request from the user. Commits the target to its baseline. target "plan" creates a new version entry; target "reports" or "memories" consolidates the collection baseline without bumping the plan version.',
     {
-      description: BEPVersionBase.shape.description,
-      force: z.boolean().optional().describe('Use only when explicitly requested. Creates the patch even if there are no differences from the previous commit.'),
+      target: z.enum(['plan', 'reports']),
+      type: z.enum(['patch', 'version']).optional().describe('Required when target is "plan". patch = {major}.{minor+1}; version = {major+1}.0 (formal milestone).'),
+      description: BEPVersionBase.shape.description.optional().describe('Required when target is "plan".'),
+      approvedBy: z.array(MemberSchema.shape.email).optional().describe('Required when target is "plan" and type is "version".'),
+      force: z.boolean().optional().describe('Only for target "plan". Commits even without pending plan changes.'),
       confirm: z.literal(true),
     },
     { readOnlyHint: false, destructiveHint: false },
-    async ({ description, force }) => {
+    async ({ target, type, description, approvedBy, force }) => {
       const { bep } = getSession();
       try {
-        const version = await bep.history.commit({ type: 'patch', description, author: platformAuthor }, force);
+        if (target === 'reports' || target === 'memories') {
+          await bep.history.commit({ target });
+          await saveBep();
+          await syncToBackend();
+          const status = await bep.history.status();
+          return toon({ consolidated: target, pending: status.pendingCollections[target] ?? { added: [], removed: [] } });
+        }
+
+        if (!type)        return toon({ error: 'type is required when target is "plan"' });
+        if (!description) return toon({ error: 'description is required when target is "plan"' });
+        if (type === 'version' && (!approvedBy || approvedBy.length === 0))
+          return toon({ error: 'approvedBy is required when type is "version"' });
+
+        const params = type === 'patch'
+          ? { target: 'plan' as const, type: 'patch' as const, description, author: platformAuthor }
+          : { target: 'plan' as const, type: 'version' as const, description, author: platformAuthor, approvedBy: approvedBy! };
+
+        const version = await bep.history.commit(params, force);
         await saveBep();
         await syncToBackend();
-        return toon({ version: version.version, date: version.date, author: version.author, description: version.description });
-      } catch (e) {
-        return toon({ error: (e as Error).message });
-      }
-    }
-  );
 
-  // ─── Tool: commit_version ─────────────────────────────────────────────────────
-
-  server.tool(
-    'commit_major_version',
-    'Only use it under explicit request from the user. Seals the BEP as a formal milestone {major+1}.0, approved and ready to communicate. Requires at least one approver.',
-    {
-      description: BEPVersionBase.shape.description,
-      approvedBy: z.array(MemberSchema.shape.email).min(1),
-      confirm: z.literal(true),
-    },
-    { readOnlyHint: false, destructiveHint: false },
-    async ({ description, approvedBy }) => {
-      const { bep } = getSession();
-      try {
-        const version = await bep.history.commit({ type: 'version', description, author: platformAuthor, approvedBy });
-        await saveBep();
-        await syncToBackend();
         const members = bep.members.list();
-        return toon({ version: version.version, date: version.date, author: version.author, description: version.description, approvedBy: approvedBy.map(email => ({ email, name: members.find(m => m.email === email)?.name ?? null })) });
+        return toon({
+          version: version.version,
+          date: version.date,
+          author: version.author,
+          description: version.description,
+          ...(type === 'version' ? { approvedBy: approvedBy!.map(email => ({ email, name: members.find(m => m.email === email)?.name ?? null })) } : {}),
+        });
       } catch (e) {
         return toon({ error: (e as Error).message });
       }
@@ -209,20 +212,19 @@ export function registerVersioningTools(server: McpServer) {
 
   server.tool(
     'discard_changes',
-    'Explicit request only. Discards all local uncommitted changes by downloading the last committed state from the platform. Irreversible.',
-    {},
+    'Explicit request only. Reverts uncommitted changes for the given target to the last committed baseline. Irreversible.',
+    {
+      target: z.enum(['plan', 'reports']).describe('"plan" resets bep.json and standard .md files. "reports" resets reports/index.json and removes pending .md files.'),
+      confirm: z.literal(true),
+    },
     { readOnlyHint: false, destructiveHint: true },
-    async () => {
-      const { platformId, path } = getSession();
+    async ({ target }) => {
+      const { bep } = getSession();
       try {
-        const downloaded = await platform.beps.download(platformId);
-        const bep        = await Bep.open(downloaded);
-        const bytes      = await bep.save();
-        await fs.writeFile(path, bytes);
-        session.bep = bep;
+        await bep.history.discard({ target });
+        await saveBep();
         sessionCallbacks.notifyBrowser();
-        const version = await bep.history.current();
-        return toon({ discarded: true, restoredTo: version });
+        return toon({ discarded: true, target });
       } catch (e) {
         return toon({ error: (e as Error).message });
       }

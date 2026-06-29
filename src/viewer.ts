@@ -31,6 +31,7 @@ export function notifyAvailable(): void {
   });
 }
 
+
 function createHttpServer(): http.Server {
   return http.createServer((req, res) => {
     const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;

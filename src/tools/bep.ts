@@ -111,7 +111,6 @@ export function registerBepTools(server: McpServer) {
           source,
           readOnly:   !isOwner,
           mcpVersion: `@dotbep/mcp@${pkg.version}`,
-          memory:     await bep.memory.get(),
           skill:      await bep.getSkill('bep-authoring'),
           skills:     skillsIndex,
           project:    bep.data.project,
@@ -165,7 +164,7 @@ export function registerBepTools(server: McpServer) {
           const roleResult = bep.roles.add([{ name: 'BIM Manager' }])
           const roleId     = roleResult.succeeded[0].id
           bep.members.add([{ name: platformName, email: platformAuthor, roleId }])
-          await bep.history.commit({ type: 'patch', author: platformAuthor, description: 'BEP initialized' })
+          await bep.history.commit({ target: 'plan', type: 'patch', author: platformAuthor, description: 'BEP initialized' })
           const bytes   = await bep.save()
           ;({ id } = await platform.beps.create(bytes))
         }
