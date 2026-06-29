@@ -1,8 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { toon } from '../session.ts';
 
-const DOCS_INDEX_URL = 'https://dotbep.com/llm/docs/index.json';
-const DOCS_BASE_URL = 'https://dotbep.com/llm/docs';
+const DOCS_INDEX_URL = 'https://dotbep.com/docs/index.json';
+const DOCS_BASE_URL = 'https://dotbep.com/docs';
 
 export function registerInstructionsTools(server: McpServer) {
   server.tool(
