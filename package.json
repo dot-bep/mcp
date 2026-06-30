@@ -1,6 +1,6 @@
 {
   "name": "@dotbep/mcp",
-  "version": "0.2.18",
+  "version": "0.2.19",
   "type": "module",
   "bin": {
     "dotbep-mcp": "dist/index.js"
