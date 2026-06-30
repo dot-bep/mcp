@@ -78,7 +78,7 @@ export function registerReportTools(server: McpServer) {
     [
       'Applies targeted text patches to a report\'s Markdown content.',
       'Call get_report_content first to read the current state before patching.',
-      'Reports use dotbep Flavored Markdown (DFM) — fetch the DFM spec from the dotbep docs before writing.',
+      'Fetch https://dotbep.com/docs/reports.md before writing for full documentation on how to author reports.',
       'Iterate freely; changes stay local until you call save_report.',
     ].join(' '),
     {
