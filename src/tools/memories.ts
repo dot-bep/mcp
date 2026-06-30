@@ -18,7 +18,7 @@ export function registerMemoriesTools(server: McpServer) {
     ].join(' '),
     {
       create: z.array(
-        MemorySchema.extend({
+        MemorySchema.omit({ createdAt: true, updatedAt: true }).extend({
           content: z.string().describe('Markdown body of the memory. Three paragraphs max, one sentence each. No wikilinks in the body — put related memory slugs in the links field.'),
         })
       ).min(1).optional(),
@@ -33,7 +33,8 @@ export function registerMemoriesTools(server: McpServer) {
     async ({ create, remove, update }) => {
       const { bep } = getSession()
 
-      const created = create ? bep.memories.add(create) : null
+      const now = new Date().toISOString()
+      const created = create ? bep.memories.add(create.map(c => ({ ...c, createdAt: now, updatedAt: now }))) : null
       const updated = update ? bep.memories.update(update) : null
       const removed = remove ? bep.memories.remove(remove) : null
 
