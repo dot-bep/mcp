@@ -12,7 +12,11 @@ let httpServer: http.Server | null = null;
 
 export function notifyBrowser(): void {
   wss?.clients.forEach(client => {
-    if (client.readyState === WebSocket.OPEN) client.send('reload');
+    if (client.readyState !== WebSocket.OPEN) return;
+    // TODO: replace this generic notice with a semantic message built by each MCP
+    // tool (which entity, which action) once the tool call sites pass it through.
+    client.send(`notify:${JSON.stringify({ title: 'BEP updated', variant: 'success' })}`);
+    client.send('reload');
   });
 }
 

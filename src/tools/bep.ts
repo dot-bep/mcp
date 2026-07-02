@@ -43,7 +43,7 @@ export function registerBepTools(server: McpServer) {
     async () => {
       try {
         const beps = await platform.beps.list()
-        return toon({ beps: beps.map(b => ({ ...b, url: `https://app.dotbep.com/bep/${b.id}` })) })
+        return toon({ beps: beps.map(b => ({ ...b, url: `https://app.dotbep.com/beps/${b.id}` })) })
       } catch (e) {
         return toon({ error: (e as Error).message })
       }
@@ -107,7 +107,7 @@ export function registerBepTools(server: McpServer) {
         }))
 
         return toon({
-          url:        `https://app.dotbep.com/bep/${id}`,
+          url:        `https://app.dotbep.com/beps/${id}`,
           source,
           readOnly:   !isOwner,
           mcpVersion: `@dotbep/mcp@${pkg.version}`,
@@ -177,7 +177,7 @@ export function registerBepTools(server: McpServer) {
         await startViewer()
         sessionCallbacks.notifyAvailable()
 
-        const base = { platformId: id, url: `https://app.dotbep.com/bep/${id}`, project: projectData, version: '0.0' }
+        const base = { platformId: id, url: `https://app.dotbep.com/beps/${id}`, project: projectData, version: '0.0' }
 
         if (fromTemplate) {
           return toon({ ...base, availableRoles: bep.roles.list(), hint: 'BEP created from template. Ask the user for their role before adding them as a member with manage_members.' })
