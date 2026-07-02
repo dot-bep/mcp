@@ -14,7 +14,7 @@ export function registerVersioningTools(server: McpServer) {
     'commit',
     'Only use it under explicit request from the user. Commits the target to its baseline. target "plan" creates a new version entry; target "reports" or "memories" consolidates the collection baseline without bumping the plan version.',
     {
-      target: z.enum(['plan', 'reports']),
+      target: z.enum(['plan', 'reports', 'memories']),
       type: z.enum(['patch', 'version']).optional().describe('Required when target is "plan". patch = {major}.{minor+1}; version = {major+1}.0 (formal milestone).'),
       description: BEPVersionBase.shape.description.optional().describe('Required when target is "plan".'),
       approvedBy: z.array(MemberSchema.shape.email).optional().describe('Required when target is "plan" and type is "version".'),

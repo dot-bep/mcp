@@ -67,7 +67,7 @@ export function registerTemplatesTools(server: McpServer) {
         return toon({
           templateId: id,
           readOnly:   true,
-          memory:     await bep.memory.get(),
+          memories:   bep.memories.list().map(m => ({ id: m.id, name: m.name, type: m.type })),
           skill:      await bep.getSkill('bep-authoring'),
           skills:     skillsIndex,
           project:    bep.data.project,
