@@ -1,6 +1,6 @@
 {
   "name": "@dotbep/mcp",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "type": "module",
   "bin": {
     "dotbep-mcp": "dist/index.js"
@@ -24,7 +24,7 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
-    "@dotbep/core": "file:../core/core",
+    "@dotbep/core": "file:../core",
     "@dotbep/sdk": "file:../sdk",
     "@types/kill-port": "latest",
     "@types/node": "^22.15.21",

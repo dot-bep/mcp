@@ -16,7 +16,7 @@ Using versioned npm references (`^0.2.0`) requires publishing core and sdk to np
 
 ```json
 "devDependencies": {
-  "@dotbep/core": "file:../core/core",
+  "@dotbep/core": "file:../core",
   "@dotbep/sdk": "file:../sdk"
 }
 ```
