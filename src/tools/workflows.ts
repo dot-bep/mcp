@@ -6,7 +6,7 @@ import { WorkflowSchema, FlowDiagramSchema } from '@dotbep/core';
 export function registerWorkflowsTools(server: McpServer) {
   server.tool(
     'manage_workflows',
-    'Create, update or delete workflows. For create, provide the full workflow including diagram.',
+    'Create, update or delete workflows. For create, provide the full workflow including diagram. Fetch https://dotbep.com/docs/workflow-design-patterns.md before creating or updating a diagram for prescriptive modeling patterns and common pitfalls.',
     {
       create: z.array(WorkflowSchema.omit({ id: true }).extend({ diagram: FlowDiagramSchema })).min(1).optional().describe("Before creating, call read(['actions', 'effects', 'automations', 'events']) Dagre layout: direction → nodes → edges; backbone before branches; same-level branches left to right. Use logical node orders. Wrong: decision → end → prepare → publish → review → start. Good: start → prepare → review → decision → publish → end."),
       update: z.array(WorkflowSchema.partial().required({ id: true }).extend({ diagram: FlowDiagramSchema.optional() })).min(1).optional().describe("To replace an existing workflow diagram, include 'diagram'."),
