@@ -1,4 +1,5 @@
 import { Bep, Runtime } from '@dotbep/core'
+import type { BepRuntimeMeta } from '@dotbep/sdk'
 import { platform } from './platform.ts'
 import { createRequire } from 'node:module'
 import fs from 'node:fs/promises'
@@ -6,7 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { encode } from '@toon-format/toon'
 
-interface RuntimeMeta { updatedAt: string }
+interface RuntimeMeta { updatedAt: string; bepVersion: string | null }
 
 const _require = createRequire(import.meta.url)
 
@@ -52,7 +53,7 @@ async function readBepEnv(platformId: string): Promise<Record<string, string>> {
 
 export async function ensureEngine(): Promise<void> {
   const { bep, platformId } = getSession()
-  const { runtimeUpdatedAt } = session
+  const runtimeUpdatedAt = session.runtime?.updatedAt ?? null
 
   if (!runtimeUpdatedAt) throw new Error('No runtime deployed for this BEP.')
 
@@ -66,7 +67,7 @@ export async function ensureEngine(): Promise<void> {
   // ── Ensure runtime file is cached and up to date ──────────────────────────
   const runtimeDir  = path.join(DOTBEP_DIR, platformId, 'runtime')
   const runtimePath = path.join(runtimeDir, 'index.cjs')
-  const metaPath    = path.join(runtimeDir, 'runtime.meta.json')
+  const metaPath    = path.join(runtimeDir, 'meta.json')
 
   await fs.mkdir(runtimeDir, { recursive: true })
 
@@ -79,7 +80,8 @@ export async function ensureEngine(): Promise<void> {
   if (!cacheHit) {
     const bytes = await platform.beps.downloadRuntime(platformId)
     await fs.writeFile(runtimePath, Buffer.from(bytes))
-    await fs.writeFile(metaPath, JSON.stringify({ updatedAt: runtimeUpdatedAt }), 'utf-8')
+    const meta: RuntimeMeta = { updatedAt: runtimeUpdatedAt, bepVersion: session.runtime?.bepVersion ?? null }
+    await fs.writeFile(metaPath, JSON.stringify(meta), 'utf-8')
   }
 
   // ── Instantiate runtime and init engine ───────────────────────────────────
@@ -94,13 +96,13 @@ export async function ensureEngine(): Promise<void> {
 // ─── Session ──────────────────────────────────────────────────────────────────
 
 export const session = {
-  bep:              null as Bep | null,
-  path:             null as string | null,
-  platformId:       null as string | null,
-  templateId:       null as string | null,
-  readOnly:         false,
-  runtimeUpdatedAt: null as string | null,
-  engineReady:      false,
+  bep:         null as Bep | null,
+  path:        null as string | null,
+  platformId:  null as string | null,
+  templateId:  null as string | null,
+  readOnly:    false,
+  runtime:     null as BepRuntimeMeta | null,
+  engineReady: false,
 }
 
 export const sessionCallbacks = {

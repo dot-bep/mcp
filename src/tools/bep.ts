@@ -89,11 +89,11 @@ export function registerBepTools(server: McpServer) {
           await fs.writeFile(filePath, await bep.save())
         }
 
-        session.bep              = bep
-        session.path             = filePath
-        session.platformId       = id
-        session.readOnly         = !isOwner
-        session.runtimeUpdatedAt = record.runtimeUpdatedAt ?? null
+        session.bep        = bep
+        session.path       = filePath
+        session.platformId = id
+        session.readOnly   = !isOwner
+        session.runtime    = record.runtime ?? null
         await startViewer()
         sessionCallbacks.notifyAvailable()
 
@@ -265,13 +265,13 @@ export function registerBepTools(server: McpServer) {
 
       const closedId = session.platformId ?? `template:${session.templateId}`
 
-      session.bep              = null
-      session.path             = null
-      session.platformId       = null
-      session.templateId       = null
-      session.readOnly         = false
-      session.runtimeUpdatedAt = null
-      session.engineReady      = false
+      session.bep         = null
+      session.path        = null
+      session.platformId  = null
+      session.templateId  = null
+      session.readOnly    = false
+      session.runtime     = null
+      session.engineReady = false
       sessionCallbacks.notifyClose()
 
       return toon({ closed: closedId, message: 'Session released. Local working copy preserved. Use list_beps and open_bep to resume.' })
