@@ -2,6 +2,9 @@
   "name": "@dotbep/mcp",
   "version": "0.2.24",
   "type": "module",
+  "bugs": {
+    "url": "https://github.com/HoyosJuan/dotbep-mcp/issues"
+  },
   "bin": {
     "dotbep-mcp": "dist/index.js"
   },
