@@ -11,7 +11,7 @@ const createStandardInput = StandardSchema.omit({ id: true, contentPath: true })
 export function registerStandardsTools(server: McpServer) {
   server.tool(
     'manage_standards',
-    'Create, update or delete standards. Use set_standard_content to update markdown content.',
+    'Create, update or delete standards. Use set_standard_content to update markdown content. Fetch https://dotbep.com/docs/standards-and-guides.md before creating standards for full documentation, including how to reference other BEP data from a standard\'s content.',
     {
       create: z.array(createStandardInput).min(1).optional(),
       update: z.array(StandardSchema.partial().required({ id: true }).omit({ contentPath: true })).min(1).optional(),
@@ -49,7 +49,7 @@ export function registerStandardsTools(server: McpServer) {
 
   server.tool(
     'get_standard_content',
-    'Reads the markdown content of standards.',
+    'Reads the markdown content of standards. See https://dotbep.com/docs/standards-and-guides.md for how referencing other BEP data from a standard works.',
     {
       ids: z.array(StandardSchema.shape.id).min(1),
       resolved: z.boolean().optional()
@@ -83,7 +83,7 @@ export function registerStandardsTools(server: McpServer) {
 
   server.tool(
     'update_standard_content',
-    'Applies targeted text patches to a standard\'s markdown content. Use instead of set_standard_content when editing specific sections.',
+    'Applies targeted text patches to a standard\'s markdown content. Use instead of set_standard_content when editing specific sections. Fetch https://dotbep.com/docs/standards-and-guides.md for full documentation, including how to reference other BEP data from a standard\'s content.',
     {
       id: StandardSchema.shape.id,
       patches: z.array(z.object({
@@ -134,7 +134,7 @@ export function registerStandardsTools(server: McpServer) {
 
   server.tool(
     'set_standard_content',
-    'Updates the markdown content of a standard.',
+    'Updates the markdown content of a standard. Fetch https://dotbep.com/docs/standards-and-guides.md for full documentation, including how to reference other BEP data from a standard\'s content.',
     {
       id: StandardSchema.shape.id,
       content: z.string().min(1).describe('Full content in Markdown.'),
