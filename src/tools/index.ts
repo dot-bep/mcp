@@ -17,6 +17,7 @@ export { registerWorkflowsTools }         from './workflows.ts';
 export { registerPhasesTools }            from './phases.ts';
 export { registerMilestonesTools }        from './milestones.ts';
 export { registerLbsTools }              from './lbs.ts';
+export { registerReferenceDataTools }     from './reference-data.ts';
 export { registerDisciplinesTools }       from './disciplines.ts';
 export { registerExtensionsTools }        from './extensions.ts';
 export { registerAssetTypesTools }        from './asset-types.ts';

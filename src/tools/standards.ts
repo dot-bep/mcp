@@ -52,9 +52,11 @@ export function registerStandardsTools(server: McpServer) {
     'Reads the markdown content of standards.',
     {
       ids: z.array(StandardSchema.shape.id).min(1),
+      resolved: z.boolean().optional()
+        .describe('If true, resolve every {{<JSONata expression>}} inline reference in the content (e.g. "{{teams[id=\'COO\'].name}}") against the current BEP data instead of returning it raw. Defaults to false.'),
     },
     { readOnlyHint: true },
-    async ({ ids }) => {
+    async ({ ids, resolved }) => {
       const { bep } = getSession();
       const standards: object[] = [];
       const failed: { id: string; error: string }[] = [];
@@ -66,7 +68,8 @@ export function registerStandardsTools(server: McpServer) {
             failed.push({ id, error: `No standard found with ID "${id}".` });
             continue;
           }
-          standards.push({ id, name: std.name, content: await bep.standards.getContent(id) });
+          const content = resolved ? await bep.standards.getResolvedContent(id) : await bep.standards.getContent(id);
+          standards.push({ id, name: std.name, content });
         } catch (e) {
           failed.push({ id, error: (e as Error).message });
         }
@@ -115,7 +118,11 @@ export function registerStandardsTools(server: McpServer) {
       }
 
       if (applied > 0) {
-        bep.standards.setContent(id, content);
+        try {
+          bep.standards.setContent(id, content);
+        } catch (e) {
+          return toon({ error: (e as Error).message, applied: 0, failed });
+        }
         await saveBep();
       }
 

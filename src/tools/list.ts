@@ -9,6 +9,7 @@ const ENTITY_NAMES = [
   'guides', 'annexes', 'standards', 'lbsNodes', 'loin',
   'deliverables', 'notes', 'flags', 'env',
   'resolvers', 'remoteData',
+  'informationDomains', 'referenceData',
   'namingConvention',
   'reports', 'memories',
 ] as const;
@@ -56,6 +57,8 @@ export function registerListTool(server: McpServer) {
           case 'env':                result.env                = bep.env.list();                break;
           case 'resolvers':          result.resolvers          = bep.resolvers.list();          break;
           case 'remoteData':         result.remoteData         = bep.remoteData.list();         break;
+          case 'informationDomains': result.informationDomains = bep.informationDomains.list(); break;
+          case 'referenceData':      result.referenceData      = bep.referenceData.list();      break;
           case 'namingConvention':   result.namingConvention   = bep.getNamingConvention() ?? null; break;
           case 'reports':            result.reports            = bep.reports.list();            break;
           case 'memories':           result.memories           = bep.memories.list();           break;

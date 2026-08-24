@@ -21,6 +21,7 @@ import {
   registerPhasesTools,
   registerMilestonesTools,
   registerLbsTools,
+  registerReferenceDataTools,
   registerDisciplinesTools,
   registerExtensionsTools,
   registerAssetTypesTools,
@@ -76,6 +77,7 @@ registerWorkflowsTools(server);
 registerPhasesTools(server);
 registerMilestonesTools(server);
 registerLbsTools(server);
+registerReferenceDataTools(server);
 registerDisciplinesTools(server);
 registerExtensionsTools(server);
 registerAssetTypesTools(server);
