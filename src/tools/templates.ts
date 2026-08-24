@@ -2,7 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import fs from 'node:fs/promises'
 import { Bep } from '@dotbep/core'
-import { platform, platformUserId } from '../platform.ts'
+import { platform, platformUserId, platformIsAdmin } from '../platform.ts'
 import { session, sessionCallbacks, getSession, workingCopyPath, toon } from '../session.ts'
 import { startViewer } from '../viewer.ts'
 
@@ -118,7 +118,7 @@ export function registerTemplatesTools(server: McpServer) {
 
   server.tool(
     'manage_templates',
-    'Create or update BEP templates. Creating a template saves the active BEP (stripping members, teams, notes, flags and version history) as a reusable starting point.',
+    'Create, update, or replace BEP templates. Creating a template saves the active BEP (stripping members, teams, notes, flags and version history) as a reusable starting point. Replacing overwrites an existing template\'s content with the active BEP — use this to update a template you already published, instead of creating a duplicate.',
     {
       create: z.array(z.object({
         tags:        z.array(z.string()).optional().describe('e.g. ["buildings", "infrastructure"]'),
@@ -130,10 +130,18 @@ export function registerTemplatesTools(server: McpServer) {
         description: z.string().optional(),
         tags:        z.array(z.string()).optional(),
       })).min(1).optional(),
+
+      replace: z.array(z.object({
+        id:   z.string().min(1).describe('Existing template record ID to overwrite with the active BEP\'s content.'),
+        tags: z.array(z.string()).optional(),
+      })).min(1).optional(),
     },
     { readOnlyHint: false, destructiveHint: false },
-    async ({ create, update }) => {
+    async ({ create, update, replace }) => {
       const results: Record<string, unknown> = {}
+
+      const canEdit = (record: { owner: string; isSystem: boolean }) =>
+        record.owner === platformUserId || (record.isSystem && platformIsAdmin)
 
       if (create) {
         const { bep } = getSession()
@@ -157,8 +165,10 @@ export function registerTemplatesTools(server: McpServer) {
         for (const { id, ...meta } of update) {
           try {
             const record = await platform.templates.get(id)
-            if (record.isSystem) { failed.push({ id, error: 'System templates cannot be modified.' }); continue }
-            if (record.owner !== platformUserId) { failed.push({ id, error: 'Only the owner can update this template.' }); continue }
+            if (!canEdit(record)) {
+              failed.push({ id, error: record.isSystem ? 'System templates can only be modified by an admin.' : 'Only the owner can update this template.' })
+              continue
+            }
             await platform.templates.update(id, meta)
             succeeded.push(id)
           } catch (e) {
@@ -166,6 +176,27 @@ export function registerTemplatesTools(server: McpServer) {
           }
         }
         results['updated'] = { succeeded, failed }
+      }
+
+      if (replace) {
+        const { bep } = getSession()
+        const succeeded: string[] = []
+        const failed:    { id: string; error: string }[] = []
+        for (const { id, tags } of replace) {
+          try {
+            const record = await platform.templates.get(id)
+            if (!canEdit(record)) {
+              failed.push({ id, error: record.isSystem ? 'System templates can only be modified by an admin.' : 'Only the owner can replace this template.' })
+              continue
+            }
+            const bytes = await bep.save()
+            await platform.templates.upload(id, bytes, { tags })
+            succeeded.push(id)
+          } catch (e) {
+            failed.push({ id, error: (e as Error).message })
+          }
+        }
+        results['replaced'] = { succeeded, failed }
       }
 
       return toon(results)

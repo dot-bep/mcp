@@ -11,18 +11,20 @@ if (!token) {
 
 export const platform: BepClient = createBepClient({ url, token })
 
-let platformAuthor = ''
-let platformUserId = ''
-let platformName   = ''
+let platformAuthor  = ''
+let platformUserId  = ''
+let platformName    = ''
+let platformIsAdmin = false
 try {
   const me = await platform.me()
   if (me) {
-    platformAuthor = me.email
-    platformUserId = me.uid
-    platformName   = me.displayName || me.email
+    platformAuthor  = me.email
+    platformUserId  = me.uid
+    platformName    = me.displayName || me.email
+    platformIsAdmin = me.admin
   }
 } catch {
-  // Non-fatal — author/id/name will be empty if the token is invalid
+  // Non-fatal — author/id/name/admin will be empty/false if the token is invalid
 }
 
-export { platformAuthor, platformUserId, platformName }
+export { platformAuthor, platformUserId, platformName, platformIsAdmin }
